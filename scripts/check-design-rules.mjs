@@ -14,7 +14,8 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkSource, RULES } from './lib/rules.mjs';
 import { flattenTokens, pxValuesIn, resolveAll } from './lib/tokens.mjs';
-import { contrastRatio, floorRatio, requiredRatio } from './lib/contrast.mjs';
+import { checkContrastPairs, uncoveredTextTokens } from './lib/contrast-pairs.mjs';
+import { validateGuidelines } from './lib/guidelines.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const args = new Set(process.argv.slice(2));
@@ -53,9 +54,11 @@ function annotate(level, file, line, title, message) {
 
 async function main() {
   const tree = JSON.parse(await readFile(join(root, 'tokens/tokens.json'), 'utf8'));
-  const resolved = resolveAll(flattenTokens(tree));
+  const flat = flattenTokens(tree);
+  const resolved = resolveAll(flat);
   const guidelines = await readFile(join(root, 'guidelines/GUIDELINES.md'), 'utf8').catch(() => '');
-  const guidelineIds = new Set(guidelines.match(/\b[A-Z0-9]{2,5}-\d{2}\b/g) ?? []);
+  const { ids, issues: guidelineIssues } = validateGuidelines(guidelines);
+  const guidelineIds = new Set(ids);
 
   let errors = 0;
   let warnings = 0;
@@ -67,6 +70,13 @@ async function main() {
       warnings++;
       console.log(c.yellow(`warning  ${id} is checked in code but not described in guidelines/GUIDELINES.md.`));
     }
+  }
+
+  // Same validation the Design Studio shows while editing the guidelines.
+  for (const issue of guidelineIssues) {
+    warnings++;
+    console.log(c.yellow(`warning  guidelines/GUIDELINES.md:${issue.line}  ${issue.message}`));
+    annotate('warning', 'guidelines/GUIDELINES.md', issue.line, 'Guidelines', issue.message);
   }
 
   // ---- 1. Code scan --------------------------------------------------------
@@ -98,47 +108,37 @@ async function main() {
   }
 
   // ---- 2. Contrast ---------------------------------------------------------
+  // Same logic as the Design Studio in Storybook (scripts/lib/contrast-pairs.mjs).
   if (runContrast) {
     const pairs = tree.$contrastPairs ?? [];
-    const exempt = new Set((tree.$contrastExempt ?? []).map((e) => e.token));
     console.log(c.bold(`\nContrast (WCAG 2.1 AA): checking ${pairs.length} declared foreground/background pairs`));
     const rows = [];
-    for (const pair of pairs) {
-      const kind = pair.kind ?? 'text';
-      const rule = kind === 'non-text' ? 'A11Y-02' : 'A11Y-01';
-      const min = pair.min ?? requiredRatio(kind);
-      const fg = resolved.get(pair.fg);
-      const bg = resolved.get(pair.bg);
-      if (!fg || !bg) {
+    for (const result of checkContrastPairs(pairs, flat)) {
+      const { pair, rule, required, ratio, pass, fgValue, bgValue, error } = result;
+      if (ratio === null) {
         errors++;
-        const msg = `Pair references an unknown token: ${!fg ? pair.fg : pair.bg}.`;
+        const msg = `${pair.fg} on ${pair.bg}: ${error}`;
         console.log(`  ${c.red('error  ')} ${c.bold(rule)} ${msg}`);
         annotate('error', 'tokens/tokens.json', undefined, rule, msg);
         continue;
       }
-      const ratio = floorRatio(contrastRatio(fg, bg));
-      const pass = ratio >= min;
-      rows.push(`| ${pass ? 'pass' : '**FAIL**'} | \`${pair.fg}\` on \`${pair.bg}\` | ${ratio.toFixed(2)}:1 | ${min}:1 | ${pair.usage ?? ''} |`);
-      const line = `${ratio.toFixed(2).padStart(5)}:1  (needs ${min}:1)  ${pair.fg} on ${pair.bg}${pair.usage ? c.dim(`  - ${pair.usage}`) : ''}`;
+      rows.push(`| ${pass ? 'pass' : '**FAIL**'} | \`${pair.fg}\` on \`${pair.bg}\` | ${ratio.toFixed(2)}:1 | ${required}:1 | ${pair.usage ?? ''} |`);
+      const line = `${ratio.toFixed(2).padStart(5)}:1  (needs ${required}:1)  ${pair.fg} on ${pair.bg}${pair.usage ? c.dim(`  - ${pair.usage}`) : ''}`;
       if (pass) {
         console.log(`  ${c.green('pass   ')} ${line}`);
       } else {
         errors++;
         console.log(`  ${c.red('error  ')} ${c.bold(rule)} ${line}`);
-        annotate('error', 'tokens/tokens.json', undefined, `${rule} contrast`, `${pair.fg} (${fg}) on ${pair.bg} (${bg}) is ${ratio.toFixed(2)}:1; needs ${min}:1. Darken the text or lighten the background.`);
+        annotate('error', 'tokens/tokens.json', undefined, `${rule} contrast`, `${pair.fg} (${fgValue}) on ${pair.bg} (${bgValue}) is ${ratio.toFixed(2)}:1; needs ${required}:1. Darken the text or lighten the background.`);
       }
     }
 
     // Every text color must be checked somewhere, or be explicitly exempt.
-    const covered = new Set(pairs.map((p) => p.fg));
-    for (const path of resolved.keys()) {
-      const isText = path.startsWith('color.text.') || /^color\.(action|feedback)\.[^.]+\.text$/.test(path);
-      if (isText && !covered.has(path) && !exempt.has(path)) {
-        warnings++;
-        const msg = `${path} has no contrast pair. Add one to $contrastPairs in tokens/tokens.json (or to $contrastExempt with a reason).`;
-        console.log(`  ${c.yellow('warning')} ${c.bold('A11Y-01')} ${msg}`);
-        annotate('warning', 'tokens/tokens.json', undefined, 'A11Y-01', msg);
-      }
+    for (const path of uncoveredTextTokens(pairs, tree.$contrastExempt ?? [], flat.keys())) {
+      warnings++;
+      const msg = `${path} has no contrast pair. Add one to $contrastPairs in tokens/tokens.json (or to $contrastExempt with a reason).`;
+      console.log(`  ${c.yellow('warning')} ${c.bold('A11Y-01')} ${msg}`);
+      annotate('warning', 'tokens/tokens.json', undefined, 'A11Y-01', msg);
     }
     summary.push('', '| Result | Pair | Ratio | Needs | Used for |', '| --- | --- | --- | --- | --- |', ...rows);
   }

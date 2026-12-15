@@ -1,7 +1,7 @@
 import './docs.css';
 
 const STEPS = [
-  { who: 'Designer', what: 'Edits tokens/tokens.json or guidelines/GUIDELINES.md and opens a pull request.' },
+  { who: 'Designer', what: 'Edits tokens/tokens.json or guidelines/GUIDELINES.md, in the Design Studio or a code editor, and opens a pull request.' },
   { who: 'CODEOWNERS', what: 'Design must approve changes to those two files. Engineers can propose; design decides.' },
   { who: 'Merge', what: 'Tokens regenerate. Every component, story and product using Fernwick UI picks up the change.' },
   { who: 'Product PRs', what: 'Code checks fail clear violations (contrast, hardcoded colors, off-scale spacing).' },

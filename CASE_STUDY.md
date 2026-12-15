@@ -85,7 +85,14 @@ the AI reviewer's prompt.
 - **Why:** the designer must be able to own and edit the source of truth without an engineer.
   JSON with references (`{color.palette.fern.700}`) and a Markdown file are readable, diffable
   and reviewable in a normal pull request.
-- **Trade-off:** no visual editor. A designer has to be comfortable opening a PR, or co-working with a dev. But we love our designers and don't mind a little co-work.
+- **Trade-off:** JSON and Markdown aren't a visual editor. The **Design Studio** closes that
+  gap: a page in Storybook where the designer edits both files with color pickers, dropdowns
+  and a live preview of real components, and sees contrast results as they type. Its own
+  trade-off is deliberate: it can't commit. "Propose this change on GitHub" copies the new
+  file and opens GitHub's editor, so even the designer's edits arrive as a pull request and
+  pass the same checks. That's one more step than a save button, and the designer still needs
+  a GitHub account and a quick tour of the PR screen. But we love our designers and don't
+  mind a little co-work.
 - **Rule IDs** are the glue: the checks, the AI comments, the Do / Don't stories and human
   reviewers all cite the same IDs, so every piece of feedback links back to the reason.
 
@@ -155,6 +162,9 @@ the AI reviewer's prompt.
   GitHub Pages on every merge to `main`.
 - **Storybook docs**: Introduction, Governance, Guidelines (rendered from the Markdown source)
   and Tokens.
+- **Design Studio** (in Storybook): edit tokens and guidelines in the browser, with a live
+  component preview, live WCAG contrast results and rule-ID checks. Changes leave as a GitHub
+  pull request, never a direct commit.
 
 
 ---

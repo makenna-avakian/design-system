@@ -23,6 +23,7 @@ import { execFileSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseGuidelineHeadings } from './lib/guidelines.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -91,8 +92,10 @@ function githubAnchor(heading) {
 /** Map rule ID -> { title, anchor } from "### BTN-01 One primary button per view" headings. */
 function readRules(guidelines) {
   const rules = new Map();
-  for (const match of guidelines.matchAll(/^#{2,4}\s+(([A-Z0-9]{2,5}-\d{2})\b.*)$/gm)) {
-    rules.set(match[2], { title: match[1].replace(match[2], '').trim(), anchor: githubAnchor(match[1]) });
+  for (const heading of parseGuidelineHeadings(guidelines)) {
+    if (heading.id && !rules.has(heading.id)) {
+      rules.set(heading.id, { title: heading.title, anchor: githubAnchor(heading.text) });
+    }
   }
   return rules;
 }

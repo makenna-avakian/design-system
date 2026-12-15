@@ -27,6 +27,17 @@ change; design decides.
 
 <GovernanceFlow />
 
+### Editing without code: the Design Studio
+
+The designer doesn't need a code editor to change either file. The **Design Studio** page
+in this Storybook edits tokens and guidelines in the browser, with a live preview of real
+components and the same contrast check CI runs. When the change looks right, "Propose this
+change on GitHub" copies the new file and opens GitHub's editor, so it becomes a pull
+request like any other.
+
+The studio can't commit on its own, on purpose: the designer's changes pass the same
+checks and the same review as everyone else's.
+
 ## Three layers of enforcement
 
 ### 1. Components make the right thing easy <Badge tone="success">Blocks</Badge>

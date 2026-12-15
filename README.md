@@ -2,7 +2,7 @@
 
 **A design system where the designer owns the standards, and code enforces them everywhere.**
 
-[**Live Storybook →**](https://makenna-avakian.github.io/design-system/) &nbsp;·&nbsp; [Case study](./CASE_STUDY.md) &nbsp;·&nbsp; [Guidelines](./guidelines/GUIDELINES.md)
+[**Live Storybook →**](https://makenna-avakian.github.io/design-system/) &nbsp;·&nbsp; [Design Studio](https://makenna-avakian.github.io/design-system/?path=/story/design-studio--design-studio) &nbsp;·&nbsp; [Case study](./CASE_STUDY.md) &nbsp;·&nbsp; [Guidelines](./guidelines/GUIDELINES.md)
 
 [![CI](https://github.com/makenna-avakian/design-system/actions/workflows/ci.yml/badge.svg)](https://github.com/makenna-avakian/design-system/actions/workflows/ci.yml)
 [![Deploy Storybook](https://github.com/makenna-avakian/design-system/actions/workflows/deploy-storybook.yml/badge.svg)](https://github.com/makenna-avakian/design-system/actions/workflows/deploy-storybook.yml)
@@ -28,6 +28,35 @@ Everything else reads from those files:
 - **Deterministic checks** (`npm run check`) fail the build on clear-cut rules: hardcoded colors, off-scale spacing, contrast below 4.5:1.
 - **An AI reviewer** comments on each pull request about judgment calls (one primary button, verb labels, helpful error messages), citing rule IDs. It is advisory and never blocks a merge.
 - **Storybook** renders the guidelines, tokens and Do / Don't examples, so the docs can't drift from the source.
+
+## Design Studio
+
+[**Open the Design Studio →**](https://makenna-avakian.github.io/design-system/?path=/story/design-studio--design-studio)
+
+A page inside the published Storybook where the designer edits those two files without
+touching code:
+
+- **Tokens tab.** Palette colors with a color picker and hex field; semantic colors as a
+  dropdown of palette colors, with the resolved swatch; spacing, type sizes and radius as
+  number inputs.
+- **Live preview.** Real Fernwick components (buttons, text field, alerts, badges, card,
+  tabs) restyled as you type. The edited values are applied as CSS variables on the preview
+  container only, so nothing else in Storybook changes.
+- **Live contrast.** Every `$contrastPairs` entry is re-checked on each edit, with the same
+  code CI runs (`scripts/lib/contrast-pairs.mjs`). Failing pairs, and the tokens that feed
+  them, are flagged with their rule ID (`A11Y-01`, `A11Y-02`).
+- **Guidelines tab.** A Markdown editor with a rendered preview, warning about duplicate
+  rule IDs or rule headings without an ID.
+- **Changes panel.** What changed (`token: old → new`, lines added/removed), plus Reset,
+  Copy file, Download file and **Propose this change on GitHub**. Propose copies the whole
+  new file and opens it in GitHub's editor; paste, choose "Create a new branch and start a
+  pull request", and CI and the AI reviewer run on it as usual. If contrast fails, Propose
+  stays disabled until you tick "I know this fails contrast".
+
+The studio deliberately **cannot commit**. Every change, even the designer's own, goes
+through a pull request and the same checks. Drafts are saved in the browser
+(`localStorage`), so a refresh doesn't lose work; Reset clears them. The edited files keep
+their exact formatting: only the changed values differ, so the PR diff is easy to review.
 
 ## Governance model
 
@@ -68,13 +97,15 @@ scripts/
   check-design-rules.mjs      Code scan + WCAG contrast check (no dependencies)
   ai-design-review.mjs        PR diff + guidelines -> Anthropic API -> PR comment
   review-prompt.md            The AI prompt, readable and editable by design
-  lib/                        Contrast math, token helpers, rule checks
+  lib/                        Contrast math and pairs, token helpers, rule checks,
+                              guideline parsing (shared by CI and the Design Studio)
 src/
   components/                 Button, IconButton, TextField, Select, Checkbox, Card,
                               Badge, Alert, Modal, ConfirmDialog, Tabs
   docs/                       Storybook pages: Introduction, Governance, Guidelines, Tokens
+  studio/                     Design Studio: edit tokens and guidelines in Storybook
   tokens/                     Generated. Do not edit by hand.
-tests/                        Vitest: contrast math, token resolution, rule checks
+tests/                        Vitest: contrast math, token resolution, rule checks, studio logic
 .github/workflows/            CI, AI review, Storybook deploy to GitHub Pages
 ```
 

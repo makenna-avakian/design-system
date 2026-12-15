@@ -23,7 +23,7 @@ const preview: Preview = {
     a11y: {},
     options: {
       storySort: {
-        order: ['Introduction', 'Governance', 'Guidelines', 'Foundations', ['Tokens'], 'Components'],
+        order: ['Introduction', 'Governance', 'Design Studio', 'Guidelines', 'Foundations', ['Tokens'], 'Components'],
       },
     },
   },
