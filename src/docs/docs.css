@@ -11,6 +11,13 @@
   flex-direction: column;
 }
 
+.fw-docs-code {
+  font-family: var(--fw-font-family-mono);
+  font-size: var(--fw-font-size-sm);
+}
+
+/* ---- Do / Don't ---------------------------------------------------------- */
+
 .fw-dodont {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--fw-size-modal-sm)), 1fr));
@@ -18,14 +25,15 @@
   font-family: var(--fw-font-family-sans);
 }
 
+/* The whole outline carries the meaning color, so the card reads as one piece. */
 .fw-dodont__panel {
+  --_accent: var(--fw-color-border-default);
+
   display: flex;
   flex-direction: column;
-  gap: var(--fw-space-3);
   margin: 0;
-  border: var(--fw-border-width-thin) solid var(--fw-color-border-default);
-  border-top: var(--fw-space-1) solid var(--_accent);
-  border-radius: var(--fw-radius-md);
+  border: var(--fw-border-width-thin) solid var(--_accent);
+  border-radius: var(--fw-radius-lg);
   background: var(--fw-color-surface-default);
 }
 
@@ -37,12 +45,19 @@
   --_accent: var(--fw-color-feedback-danger-border);
 }
 
+.fw-dodont__head {
+  display: flex;
+  align-items: center;
+  padding: var(--fw-space-3) var(--fw-space-4);
+  border-bottom: var(--fw-border-width-thin) solid var(--fw-color-border-subtle);
+}
+
 .fw-dodont__example {
   display: flex;
+  flex: 1;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--fw-space-3);
-  min-height: var(--fw-space-16);
   padding: var(--fw-space-6);
   background: var(--fw-color-surface-page);
 }
@@ -50,26 +65,42 @@
 .fw-dodont__caption {
   display: flex;
   flex-direction: column;
-  gap: var(--fw-space-2);
-  padding: 0 var(--fw-space-4) var(--fw-space-4);
+  gap: var(--fw-space-3);
+  padding: var(--fw-space-4);
+  border-top: var(--fw-border-width-thin) solid var(--fw-color-border-subtle);
   color: var(--fw-color-text-default);
-  font-size: var(--fw-font-size-sm);
+  font-size: var(--fw-font-size-md);
   line-height: var(--fw-font-line-height-normal);
 }
 
 .fw-dodont__rules {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--fw-space-2);
   color: var(--fw-color-text-muted);
-  font-size: var(--fw-font-size-xs);
+  font-size: var(--fw-font-size-sm);
 }
 
-.fw-docs-code {
+.fw-rule-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 var(--fw-space-2);
+  border: var(--fw-border-width-thin) solid var(--fw-color-border-default);
+  border-radius: var(--fw-radius-pill);
+  background: var(--fw-color-surface-subtle);
+  color: var(--fw-color-text-default);
   font-family: var(--fw-font-family-mono);
-  font-size: var(--fw-font-size-xs);
+  font-size: var(--fw-font-size-sm);
+  font-weight: var(--fw-font-weight-medium);
+  line-height: var(--fw-font-line-height-normal);
 }
+
+/* ---- Token swatches -------------------------------------------------------- */
 
 .fw-swatches {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(var(--fw-size-modal-sm), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--fw-space-16) * 4)), 1fr));
   gap: var(--fw-space-3);
   margin-block-end: var(--fw-space-8);
 }
@@ -117,7 +148,7 @@
 
 .fw-scale__row {
   display: grid;
-  grid-template-columns: var(--fw-space-16) 1fr;
+  grid-template-columns: calc(var(--fw-space-16) * 3) 1fr;
   align-items: center;
   gap: var(--fw-space-4);
   color: var(--fw-color-text-muted);
@@ -130,42 +161,85 @@
   background: var(--fw-color-action-selected-indicator);
 }
 
+/* ---- How a change flows: 3 x 2 grid of equal cards ----------------------- */
+
 .fw-flow {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--fw-space-16) * 3), 1fr));
-  gap: var(--fw-space-3);
-  margin-block: var(--fw-space-6);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: var(--fw-space-4);
+  margin: 0;
   padding: 0;
   list-style: none;
   font-family: var(--fw-font-family-sans);
-  counter-reset: flow;
+}
+
+@media (max-width: 960px) {
+  .fw-flow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .fw-flow {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: auto;
+  }
 }
 
 .fw-flow__step {
   display: flex;
   flex-direction: column;
-  gap: var(--fw-space-1);
-  padding: var(--fw-space-4);
+  gap: var(--fw-space-3);
+  box-sizing: border-box;
+  margin: 0;
+  padding: var(--fw-space-5);
   border: var(--fw-border-width-thin) solid var(--fw-color-border-default);
-  border-radius: var(--fw-radius-md);
+  border-radius: var(--fw-radius-lg);
   background: var(--fw-color-surface-default);
   color: var(--fw-color-text-default);
-  font-size: var(--fw-font-size-sm);
-  line-height: var(--fw-font-line-height-normal);
-  counter-increment: flow;
 }
 
-.fw-flow__step::before {
-  content: counter(flow);
-  color: var(--fw-color-text-link);
-  font-size: var(--fw-font-size-xl);
+.fw-flow__head {
+  display: flex;
+  align-items: center;
+  gap: var(--fw-space-3);
+}
+
+.fw-flow__number {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--fw-space-8);
+  height: var(--fw-space-8);
+  border-radius: var(--fw-radius-pill);
+  background: var(--fw-color-action-primary-bg);
+  color: var(--fw-color-action-primary-text);
+  font-size: var(--fw-font-size-sm);
   font-weight: var(--fw-font-weight-bold);
+  line-height: var(--fw-font-line-height-tight);
 }
 
 .fw-flow__who {
   color: var(--fw-color-text-muted);
-  font-size: var(--fw-font-size-xs);
+  font-size: var(--fw-font-size-md);
   font-weight: var(--fw-font-weight-semibold);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.06em;
+  line-height: var(--fw-font-line-height-tight);
+}
+
+.fw-flow__what {
+  margin: 0;
+  font-size: var(--fw-font-size-md);
+  line-height: var(--fw-font-line-height-normal);
+}
+
+.fw-docs-swatch-heading {
+  margin: var(--fw-space-6) 0 var(--fw-space-3);
+  color: var(--fw-color-text-default);
+  font-family: var(--fw-font-family-mono);
+  font-size: var(--fw-font-size-md);
+  font-weight: var(--fw-font-weight-semibold);
 }

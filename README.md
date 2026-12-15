@@ -10,6 +10,10 @@
 > Fernwick is a fictional project-planning product, invented for this portfolio piece.
 > All brand names, teams and example content are made up.
 
+**Five minutes?** Open the [live Storybook](https://makenna-avakian.github.io/design-system/):
+the Introduction page has a short guided tour. Then read the [case study](./CASE_STUDY.md) for
+the problem, decisions, trade-offs and how I'd measure success.
+
 ---
 
 ## The idea
@@ -48,15 +52,22 @@ touching code:
 - **Guidelines tab.** A Markdown editor with a rendered preview, warning about duplicate
   rule IDs or rule headings without an ID.
 - **Changes panel.** What changed (`token: old → new`, lines added/removed), plus Reset,
-  Copy file, Download file and **Propose this change on GitHub**. Propose copies the whole
-  new file and opens it in GitHub's editor; paste, choose "Create a new branch and start a
-  pull request", and CI and the AI reviewer run on it as usual. If contrast fails, Propose
-  stays disabled until you tick "I know this fails contrast".
+  Copy file, Download file and **Propose on GitHub**. Propose copies the whole new file,
+  opens it in GitHub's editor and shows a short checklist: paste, choose "Create a new branch
+  for this commit and start a pull request", and add a description (the studio drafts one
+  from your changes). CI and the AI reviewer then run on it as usual. If contrast fails,
+  Propose stays off, with the reason shown, until you tick "I know this fails contrast".
+- **Example edits.** With no changes yet, two buttons apply a sample edit: a rebrand that
+  passes, and a lighter muted text that fails contrast. Handy for a first look or a demo.
 
 The studio deliberately **cannot commit**. Every change, even the designer's own, goes
 through a pull request and the same checks. Drafts are saved in the browser
 (`localStorage`), so a refresh doesn't lose work; Reset clears them. The edited files keep
 their exact formatting: only the changed values differ, so the PR diff is easy to review.
+
+A studio PR changes only `tokens/tokens.json`, so CI regenerates `src/tokens/` for each run
+instead of failing on stale generated files (it leaves a notice). The committed copies catch up
+the next time someone runs `npm run tokens`.
 
 ## Governance model
 

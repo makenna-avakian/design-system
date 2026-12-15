@@ -7,7 +7,7 @@
   align-items: flex-start;
   gap: var(--fw-space-3);
   box-sizing: border-box;
-  padding: var(--fw-space-4);
+  padding: var(--fw-space-3) var(--fw-space-4);
   border: var(--fw-border-width-thin) solid var(--_border);
   border-inline-start-width: var(--fw-space-1);
   border-radius: var(--fw-radius-md);
@@ -40,10 +40,12 @@
   --_border: var(--fw-color-feedback-danger-border);
 }
 
+/* The icon box is as tall as the title's first line, so icon and title share a center line. */
 .fw-alert__icon {
   display: inline-flex;
   flex: none;
-  padding-block-start: var(--fw-space-1);
+  align-items: center;
+  block-size: calc(var(--fw-font-size-md) * var(--fw-font-line-height-tight));
   font-size: var(--fw-size-icon-md);
 }
 
@@ -53,10 +55,10 @@
   flex-direction: column;
   gap: var(--fw-space-1);
   min-width: 0;
-  padding-block-start: var(--fw-space-1);
 }
 
-.fw-alert__title {
+/* Two classes so docs-page paragraph styles can never add margins here. */
+.fw-alert .fw-alert__title {
   margin: 0;
   font-size: var(--fw-font-size-md);
   font-weight: var(--fw-font-weight-semibold);
@@ -66,6 +68,22 @@
 .fw-alert__body {
   font-size: var(--fw-font-size-sm);
   line-height: var(--fw-font-line-height-normal);
+}
+
+.fw-alert__body > :first-child {
+  margin-block-start: 0;
+}
+
+.fw-alert__body > :last-child {
+  margin-block-end: 0;
+}
+
+/* Body-only alerts: line the text up with the icon. */
+.fw-alert__content > .fw-alert__body:first-child {
+  min-block-size: calc(var(--fw-font-size-md) * var(--fw-font-line-height-tight));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .fw-alert__action {

@@ -22,16 +22,26 @@ interface RowState {
   failing?: ContrastResult[];
 }
 
-function RowName({ id, path, prefix, state }: { id: string; path: string; prefix: string; state: RowState }) {
+/** Group paths by one segment: ("color.palette.fern.700", 2) -> "fern". */
+function groupBy(paths: string[], label: (path: string) => string): Array<[string, string[]]> {
+  const groups = new Map<string, string[]>();
+  for (const path of paths) {
+    const key = label(path);
+    groups.set(key, [...(groups.get(key) ?? []), path]);
+  }
+  return [...groups];
+}
+
+function RowName({ id, name, state }: { id: string; name: string; state: RowState }) {
   const rules = [...new Set((state.failing ?? []).map((r) => r.rule))];
   return (
-    <div className="fw-studio__name">
+    <span className="fw-studio__name">
       <code className="fw-studio__code" id={id}>
-        {path.slice(prefix.length)}
+        {name}
       </code>
       {state.value !== state.original ? <Badge tone="info">Edited</Badge> : null}
       {rules.length ? <Badge tone="danger">Fails {rules.join(', ')}</Badge> : null}
-    </div>
+    </span>
   );
 }
 
@@ -41,9 +51,20 @@ function rowClass(state: RowState) {
   );
 }
 
+/** A heading row inside a table, so every group shares the same columns. */
+function GroupRow({ label, columns }: { label: string; columns: number }) {
+  return (
+    <tr className="fw-studio__group">
+      <th scope="colgroup" colSpan={columns}>
+        {label}
+      </th>
+    </tr>
+  );
+}
+
 // ---- Palette ---------------------------------------------------------------
 
-function ColorRow({ path, state, headers, onChange }: { path: string; state: RowState; headers: { picker: string; hex: string }; onChange: (v: string) => void }) {
+function ColorRow({ path, name, state, headers, onChange }: { path: string; name: string; state: RowState; headers: { picker: string; hex: string }; onChange: (v: string) => void }) {
   const nameId = useId();
   const errorId = useId();
   const [text, setText] = useState(state.value);
@@ -51,9 +72,9 @@ function ColorRow({ path, state, headers, onChange }: { path: string; state: Row
   const valid = isHexColor(text);
 
   return (
-    <tr className={rowClass(state)}>
+    <tr className={rowClass(state)} data-token={path}>
       <th scope="row">
-        <RowName id={nameId} path={path} prefix="color.palette." state={state} />
+        <RowName id={nameId} name={name} state={state} />
       </th>
       <td>
         <input
@@ -66,7 +87,7 @@ function ColorRow({ path, state, headers, onChange }: { path: string; state: Row
       </td>
       <td>
         <input
-          className="fw-input fw-studio__input-narrow"
+          className="fw-input fw-studio__input"
           value={text}
           spellCheck={false}
           autoComplete="off"
@@ -92,31 +113,33 @@ function ColorRow({ path, state, headers, onChange }: { path: string; state: Row
 
 function ReferenceRow({
   path,
+  name,
   state,
   flat,
   options,
-  headers,
+  header,
   onChange,
 }: {
   path: string;
+  name: string;
   state: RowState;
   flat: Map<string, string>;
   options: string[];
-  headers: { points: string };
+  header: string;
   onChange: (v: string) => void;
 }) {
   const nameId = useId();
   const resolved = tryResolve(path, flat);
   return (
-    <tr className={rowClass(state)}>
+    <tr className={rowClass(state)} data-token={path}>
       <th scope="row">
-        <RowName id={nameId} path={path} prefix="color." state={state} />
+        <RowName id={nameId} name={name} state={state} />
       </th>
       <td>
         <select
-          className="fw-input fw-studio__input-narrow"
+          className="fw-input fw-studio__input"
           value={state.value}
-          aria-labelledby={`${nameId} ${headers.points}`}
+          aria-labelledby={`${nameId} ${header}`}
           onChange={(event) => onChange(event.target.value)}
         >
           {options.map((ref) => (
@@ -142,13 +165,13 @@ function LengthRow({
   path,
   prefix,
   state,
-  headers,
+  header,
   onChange,
 }: {
   path: string;
   prefix: string;
   state: RowState;
-  headers: { value: string };
+  header: string;
   onChange: (v: string) => void;
 }) {
   const nameId = useId();
@@ -164,27 +187,27 @@ function LengthRow({
   if (prefix === 'radius.') sample = <span className="fw-studio__radius-sample" style={{ borderRadius: state.value }} />;
 
   return (
-    <tr className={rowClass(state)}>
+    <tr className={rowClass(state)} data-token={path}>
       <th scope="row">
-        <RowName id={nameId} path={path} prefix={prefix} state={state} />
+        <RowName id={nameId} name={path.slice(prefix.length)} state={state} />
       </th>
       <td>
         <span className="fw-studio__inline">
           <input
             type="number"
-            className="fw-input fw-studio__input-number"
+            className="fw-input fw-studio__input fw-studio__input--number"
             value={text}
             min={0}
             step={unit === 'px' ? 1 : 0.125}
             inputMode="decimal"
-            aria-labelledby={`${nameId} ${headers.value} ${unitId}`}
+            aria-labelledby={`${nameId} ${header} ${unitId}`}
             onChange={(event) => {
               setText(event.target.value);
               const n = Number(event.target.value);
               if (event.target.value !== '' && Number.isFinite(n) && n >= 0) onChange(formatLength(n, unit));
             }}
           />
-          <span className="fw-studio__unit" id={unitId}>
+          <span className="fw-studio__muted" id={unitId}>
             {unit}
           </span>
         </span>
@@ -204,22 +227,11 @@ export interface TokenEditorProps {
   onChange: (path: string, value: string) => void;
 }
 
-function HeaderCell({ id, children }: { id: string; children: ReactNode }) {
-  return (
-    <th scope="col" id={id}>
-      {children}
-    </th>
-  );
-}
-
 export function TokenEditor({ groups, original, flat, failing, onChange }: TokenEditorProps) {
   const ids = {
-    paletteName: useId(),
     picker: useId(),
     hex: useId(),
-    semanticName: useId(),
     points: useId(),
-    resolved: useId(),
   };
   const scaleHeaderBase = useId();
   const stateOf = (path: string): RowState => ({
@@ -229,12 +241,11 @@ export function TokenEditor({ groups, original, flat, failing, onChange }: Token
   });
   const paletteOptions = groups.palette.map((p) => `{${p}}`);
 
-  // Group semantic tokens by their job: "color.action.primary.bg" -> "action.primary".
-  const semanticGroups = new Map<string, string[]>();
-  for (const path of groups.semantic) {
-    const key = path.split('.').slice(1, -1).join('.');
-    semanticGroups.set(key, [...(semanticGroups.get(key) ?? []), path]);
-  }
+  // "color.palette.fern.700" -> family "fern", name "700". A lone color ("color.palette.scrim") goes under "other".
+  const paletteFamilies = groupBy(groups.palette, (p) => (p.split('.').length > 3 ? p.split('.')[2]! : 'other'));
+  // "color.action.primary.bg" -> group "action.primary", name "bg".
+  const semanticGroups = groupBy(groups.semantic, (p) => p.split('.').slice(1, -1).join('.'));
+  const lastSegment = (p: string) => p.split('.').pop() ?? p;
 
   return (
     <div className="fw-studio__stack">
@@ -242,30 +253,41 @@ export function TokenEditor({ groups, original, flat, failing, onChange }: Token
         as="section"
         headingLevel={2}
         title="Palette"
-        description="The raw paint box. Changing one here changes every semantic color that points at it."
+        description="The raw paint box. Changing a color here changes every semantic color that points at it."
       >
-        <div className="fw-studio__table-wrap">
-          <table className="fw-studio__table">
-            <thead>
-              <tr>
-                <HeaderCell id={ids.paletteName}>Token</HeaderCell>
-                <HeaderCell id={ids.picker}>Color</HeaderCell>
-                <HeaderCell id={ids.hex}>Hex</HeaderCell>
-              </tr>
-            </thead>
-            <tbody>
-              {groups.palette.map((path) => (
+        <table className="fw-studio__table">
+          <colgroup>
+            <col className="fw-studio__col-name" />
+            <col className="fw-studio__col-picker" />
+            <col />
+          </colgroup>
+          <thead>
+            <tr>
+              <th scope="col">Token</th>
+              <th scope="col" id={ids.picker}>
+                Color
+              </th>
+              <th scope="col" id={ids.hex}>
+                Hex
+              </th>
+            </tr>
+          </thead>
+          {paletteFamilies.map(([family, paths]) => (
+            <tbody key={family}>
+              <GroupRow label={family} columns={3} />
+              {paths.map((path) => (
                 <ColorRow
                   key={path}
                   path={path}
+                  name={family === 'other' ? lastSegment(path) : `${family}.${lastSegment(path)}`}
                   state={stateOf(path)}
                   headers={{ picker: ids.picker, hex: ids.hex }}
                   onChange={(v) => onChange(path, v)}
                 />
               ))}
             </tbody>
-          </table>
-        </div>
+          ))}
+        </table>
       </Card>
 
       <Card
@@ -274,62 +296,73 @@ export function TokenEditor({ groups, original, flat, failing, onChange }: Token
         title="Semantic colors"
         description="What components use. Pick which palette color each job points at."
       >
-        {[...semanticGroups].map(([group, paths]) => (
-          <div key={group} className="fw-studio__table-wrap">
-            <h3 className="fw-studio__subhead">color.{group}</h3>
-            <table className="fw-studio__table">
-              <thead>
-                <tr>
-                  <HeaderCell id={`${ids.semanticName}-${group}`}>Token</HeaderCell>
-                  <HeaderCell id={`${ids.points}-${group}`}>Points at</HeaderCell>
-                  <HeaderCell id={`${ids.resolved}-${group}`}>Resolves to</HeaderCell>
-                </tr>
-              </thead>
-              <tbody>
-                {paths.map((path) => (
-                  <ReferenceRow
-                    key={path}
-                    path={path}
-                    state={stateOf(path)}
-                    flat={flat}
-                    options={paletteOptions}
-                    headers={{ points: `${ids.points}-${group}` }}
-                    onChange={(v) => onChange(path, v)}
-                  />
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ))}
+        <table className="fw-studio__table">
+          <colgroup>
+            <col className="fw-studio__col-name" />
+            <col className="fw-studio__col-control" />
+            <col />
+          </colgroup>
+          <thead>
+            <tr>
+              <th scope="col">Token</th>
+              <th scope="col" id={ids.points}>
+                Points at
+              </th>
+              <th scope="col">Resolves to</th>
+            </tr>
+          </thead>
+          {semanticGroups.map(([group, paths]) => (
+            <tbody key={group}>
+              <GroupRow label={`color.${group}`} columns={3} />
+              {paths.map((path) => (
+                <ReferenceRow
+                  key={path}
+                  path={path}
+                  name={lastSegment(path)}
+                  state={stateOf(path)}
+                  flat={flat}
+                  options={paletteOptions}
+                  header={ids.points}
+                  onChange={(v) => onChange(path, v)}
+                />
+              ))}
+            </tbody>
+          ))}
+        </table>
       </Card>
 
       {groups.scales.map((scale, index) => {
         const valueHeader = `${scaleHeaderBase}-${index}`;
         return (
           <Card key={scale.prefix} as="section" headingLevel={2} title={scale.title}>
-            <div className="fw-studio__table-wrap">
-              <table className="fw-studio__table">
-                <thead>
-                  <tr>
-                    <th scope="col">Token</th>
-                    <HeaderCell id={valueHeader}>Value</HeaderCell>
-                    <th scope="col">Preview</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {scale.paths.map((path) => (
-                    <LengthRow
-                      key={path}
-                      path={path}
-                      prefix={scale.prefix}
-                      state={stateOf(path)}
-                      headers={{ value: valueHeader }}
-                      onChange={(v) => onChange(path, v)}
-                    />
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <table className="fw-studio__table">
+              <colgroup>
+                <col className="fw-studio__col-name" />
+                <col className="fw-studio__col-control" />
+                <col />
+              </colgroup>
+              <thead>
+                <tr>
+                  <th scope="col">Token</th>
+                  <th scope="col" id={valueHeader}>
+                    Value
+                  </th>
+                  <th scope="col">Preview</th>
+                </tr>
+              </thead>
+              <tbody>
+                {scale.paths.map((path) => (
+                  <LengthRow
+                    key={path}
+                    path={path}
+                    prefix={scale.prefix}
+                    state={stateOf(path)}
+                    header={valueHeader}
+                    onChange={(v) => onChange(path, v)}
+                  />
+                ))}
+              </tbody>
+            </table>
           </Card>
         );
       })}

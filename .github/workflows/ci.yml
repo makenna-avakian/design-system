@@ -29,8 +29,16 @@ jobs:
         run: |
           if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
 
-      - name: Generated token files are up to date
-        run: npm run tokens:check
+      # Pull requests from the Design Studio change only tokens/tokens.json: a designer
+      # can't run `npm run tokens`. So instead of failing here (which would also skip the
+      # contrast check below), regenerate for this run and leave a notice. Every later
+      # step then checks the designer's real change. Reference errors still fail.
+      - name: Generate token files from tokens.json
+        run: |
+          if ! npm run --silent tokens:check; then
+            echo "::notice file=tokens/tokens.json::Generated token files were out of date, so CI regenerated them for this run. Run 'npm run tokens' and commit to refresh src/tokens/ in the repo."
+            npm run tokens
+          fi
 
       - name: Design rules and WCAG contrast (blocking)
         run: node scripts/check-design-rules.mjs

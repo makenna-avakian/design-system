@@ -18,10 +18,10 @@ export function SemanticColorSwatches() {
   const { palette: _palette, ...semantic } = tokens.color;
   const groups = Object.entries(semantic as unknown as Nested);
   return (
-    <>
+    <div className="sb-unstyled">
       {groups.map(([group, node]) => (
         <section key={group}>
-          <h3>color.{group}</h3>
+          <h3 className="fw-docs-swatch-heading">color.{group}</h3>
           <div className="fw-swatches">
             {flatten(node as Nested, `color.${group}`).map(([path, value]) => (
               <div className="fw-swatch" key={path}>
@@ -35,7 +35,7 @@ export function SemanticColorSwatches() {
           </div>
         </section>
       ))}
-    </>
+    </div>
   );
 }
 
@@ -44,7 +44,7 @@ export function PaletteSwatches() {
   // design-rules-ignore-next-line TOK-04 -- this docs page exists to display the palette
   const palette = tokens.color.palette as unknown as Nested;
   return (
-    <div className="fw-swatches">
+    <div className="fw-swatches sb-unstyled">
       {flatten(palette, 'color.palette').map(([path, value]) => (
         <div className="fw-swatch" key={path}>
           <span className="fw-swatch__chip" style={{ background: `var(${cssVar(path)})` }} />
@@ -61,7 +61,7 @@ export function PaletteSwatches() {
 /** The spacing scale as bars. */
 export function SpacingScale() {
   return (
-    <div className="fw-scale">
+    <div className="fw-scale sb-unstyled">
       {Object.entries(vars.space).map(([key, ref]) => (
         <div className="fw-scale__row" key={key}>
           <code className="fw-docs-code">
@@ -77,7 +77,7 @@ export function SpacingScale() {
 /** The type scale, rendered at each size. */
 export function TypeScale() {
   return (
-    <div className="fw-scale">
+    <div className="fw-scale sb-unstyled">
       {Object.entries(vars.font.size).map(([key, ref]) => (
         <div className="fw-scale__row" key={key}>
           <code className="fw-docs-code">

@@ -41,7 +41,7 @@ export interface MarkdownViewProps {
 export function MarkdownView({ markdown, headingIssues, label }: MarkdownViewProps) {
   const blocks = parseMarkdown(markdown);
   return (
-    <div className="fw-studio__markdown" role="region" aria-label={label} tabIndex={0}>
+    <div className="fw-studio__markdown" role="region" aria-label={label}>
       {blocks.map((block, i) => {
         switch (block.type) {
           case 'heading': {

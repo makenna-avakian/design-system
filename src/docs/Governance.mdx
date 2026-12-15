@@ -12,6 +12,43 @@ and every team re-invents the button.
 **The model:** the designer owns *the rules*, not every screen. The rules live in two
 files, and automation applies them everywhere.
 
+## At a glance
+
+<table>
+  <thead>
+    <tr>
+      <th scope="col">Layer</th>
+      <th scope="col">Catches</th>
+      <th scope="col">Blocks a merge?</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th scope="row">Components</th>
+      <td>Missing labels, unconfirmed destructive actions, small touch targets</td>
+      <td>Yes: it won't compile</td>
+    </tr>
+    <tr>
+      <th scope="row">Code checks (<code>npm run check</code>)</th>
+      <td>Hardcoded colors, off-scale spacing, raw type and shadows, missing alt text, contrast below WCAG AA</td>
+      <td>Yes: same answer every time</td>
+    </tr>
+    <tr>
+      <th scope="row">AI reviewer</th>
+      <td>Button hierarchy, label wording, error message quality, tone</td>
+      <td>No: one advisory comment</td>
+    </tr>
+    <tr>
+      <th scope="row">Human design review</th>
+      <td>Everything else</td>
+      <td>When requested</td>
+    </tr>
+  </tbody>
+</table>
+
+The split is deliberate: anything that blocks a merge must be predictable, so only
+deterministic checks block. Judgment calls get a second opinion, not a gate.
+
 ## Who owns what
 
 - **Design tokens** (color, type, spacing, motion): owned by **design**, in `tokens/tokens.json`
@@ -84,10 +121,15 @@ or a component constraint, and move it up a layer.
 
 ## Changing a rule: a worked example
 
-Say design decides muted text is too light, and changes `color.text.muted` in
+Say design decides muted text is too dark, and changes `color.text.muted` in
 `tokens.json` to point at a lighter gray. The pull request:
 
-1. Regenerates `tokens.css`, so every hint, description and placeholder updates.
+1. Regenerates `tokens.css` in CI, so every hint, description and placeholder updates.
 2. Runs the contrast check, which recomputes every pair that uses `color.text.muted`.
    If the new gray drops below 4.5:1 on any background, the check fails and names the pair.
 3. Needs only design's approval. No product team has to change a line of code.
+
+You can try this without a pull request: open the
+[Design Studio](?path=/story/design-studio--design-studio) and select
+**Try breaking it: lighten muted text**. The same contrast code CI runs flags three
+pairs and locks the Propose button.

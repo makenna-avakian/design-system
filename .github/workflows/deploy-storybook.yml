@@ -37,8 +37,10 @@ jobs:
         run: |
           if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
 
+      # Regenerate rather than fail on stale generated files, so a merged Design Studio
+      # change (tokens.json only) still publishes. Rules and contrast still block.
       - name: Check design rules before publishing
-        run: npm run check
+        run: npm run tokens && node scripts/check-design-rules.mjs
 
       - name: Build Storybook
         run: npm run build-storybook -- --quiet

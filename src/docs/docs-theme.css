@@ -1,0 +1,165 @@
+/*
+ * Fernwick typography for Storybook docs pages (Introduction, Governance, component Docs).
+ *
+ * Storybook gives docs elements the classes "sbdocs sbdocs-content" etc. Its own styles use one
+ * class plus an element, so these rules use two classes to win. Anything inside .sb-unstyled
+ * (story previews, and Fernwick components placed on docs pages) is left alone, so components
+ * always look the way they do in a product.
+ */
+
+.sbdocs.sbdocs-wrapper {
+  padding-block: var(--fw-space-12);
+}
+
+.sbdocs.sbdocs-content {
+  color: var(--fw-color-text-default);
+  font-family: var(--fw-font-family-sans);
+}
+
+/* ---- Readable measure ---------------------------------------------------- */
+
+.sbdocs.sbdocs-content :is(p, ul, ol, blockquote, h1, h2, h3, h4, .sbdocs-title, .sbdocs-subtitle):not(.sb-unstyled *) {
+  max-width: calc(var(--fw-size-modal-lg) + var(--fw-space-10));
+}
+
+/* ---- Body text ------------------------------------------------------------ */
+
+.sbdocs.sbdocs-content :is(p, li):not(.sb-unstyled *) {
+  color: var(--fw-color-text-default);
+  font-size: var(--fw-font-size-md);
+  line-height: calc(var(--fw-font-line-height-normal) + 0.1);
+}
+
+.sbdocs.sbdocs-content p:not(.sb-unstyled *) {
+  margin: 0 0 var(--fw-space-4);
+}
+
+.sbdocs.sbdocs-content :is(ul, ol):not(.sb-unstyled *) {
+  margin: 0 0 var(--fw-space-6);
+  padding-inline-start: var(--fw-space-6);
+}
+
+.sbdocs.sbdocs-content li:not(.sb-unstyled *) {
+  margin: 0 0 var(--fw-space-2);
+}
+
+.sbdocs.sbdocs-content li:not(.sb-unstyled *) > :is(ul, ol) {
+  margin-block: var(--fw-space-2) 0;
+}
+
+.sbdocs.sbdocs-content a:not(.sb-unstyled *) {
+  color: var(--fw-color-text-link);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.sbdocs.sbdocs-content strong:not(.sb-unstyled *) {
+  font-weight: var(--fw-font-weight-semibold);
+}
+
+.sbdocs.sbdocs-content code:not(.sb-unstyled *) {
+  padding: 0 var(--fw-space-1);
+  border: var(--fw-border-width-thin) solid var(--fw-color-border-subtle);
+  border-radius: var(--fw-radius-sm);
+  background: var(--fw-color-surface-subtle);
+  color: var(--fw-color-text-default);
+  font-family: var(--fw-font-family-mono);
+  font-size: var(--fw-font-size-sm);
+}
+
+.sbdocs.sbdocs-content blockquote:not(.sb-unstyled *) {
+  margin: var(--fw-space-6) 0;
+  padding: var(--fw-space-2) 0 var(--fw-space-2) var(--fw-space-5);
+  border-inline-start: var(--fw-space-1) solid var(--fw-color-action-selected-indicator);
+  color: var(--fw-color-text-default);
+  font-size: var(--fw-font-size-lg);
+}
+
+.sbdocs.sbdocs-content blockquote:not(.sb-unstyled *) > p {
+  margin: 0;
+  font-size: inherit;
+}
+
+.sbdocs.sbdocs-content hr:not(.sb-unstyled *) {
+  margin: var(--fw-space-10) 0;
+  border: 0;
+  border-top: var(--fw-border-width-thin) solid var(--fw-color-border-subtle);
+}
+
+/* ---- Headings: one clear scale, generous space above, tight below ------- */
+
+.sbdocs.sbdocs-content :is(h1, h2, h3, h4, .sbdocs-title):not(.sb-unstyled *) {
+  border: 0;
+  color: var(--fw-color-text-default);
+  font-family: var(--fw-font-family-sans);
+  line-height: var(--fw-font-line-height-tight);
+}
+
+.sbdocs.sbdocs-content :is(h1, .sbdocs-title):not(.sb-unstyled *) {
+  margin: 0 0 var(--fw-space-6);
+  font-size: var(--fw-font-size-3xl);
+  font-weight: var(--fw-font-weight-bold);
+}
+
+.sbdocs.sbdocs-content h2:not(.sb-unstyled *) {
+  margin: var(--fw-space-12) 0 var(--fw-space-4);
+  padding: 0;
+  font-size: var(--fw-font-size-2xl);
+  font-weight: var(--fw-font-weight-semibold);
+}
+
+.sbdocs.sbdocs-content h3:not(.sb-unstyled *) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--fw-space-2);
+  margin: var(--fw-space-8) 0 var(--fw-space-3);
+  font-size: var(--fw-font-size-xl);
+  font-weight: var(--fw-font-weight-semibold);
+}
+
+.sbdocs.sbdocs-content h4:not(.sb-unstyled *) {
+  margin: var(--fw-space-6) 0 var(--fw-space-2);
+  font-size: var(--fw-font-size-lg);
+  font-weight: var(--fw-font-weight-semibold);
+}
+
+.sbdocs.sbdocs-content .sbdocs-subtitle:not(.sb-unstyled *) {
+  color: var(--fw-color-text-muted);
+  font-size: var(--fw-font-size-lg);
+  font-weight: var(--fw-font-weight-regular);
+}
+
+/* ---- Tables (the Guidelines page) ---------------------------------------- */
+
+.sbdocs.sbdocs-content table:not(.sb-unstyled *) {
+  margin: 0 0 var(--fw-space-6);
+  border-collapse: collapse;
+  font-size: var(--fw-font-size-sm);
+}
+
+.sbdocs.sbdocs-content :is(th, td):not(.sb-unstyled *) {
+  padding: var(--fw-space-2) var(--fw-space-3);
+  border: var(--fw-border-width-thin) solid var(--fw-color-border-subtle);
+  font-size: var(--fw-font-size-sm);
+  line-height: var(--fw-font-line-height-normal);
+  text-align: start;
+  vertical-align: top;
+}
+
+.sbdocs.sbdocs-content th:not(.sb-unstyled *) {
+  background: var(--fw-color-surface-subtle);
+  font-weight: var(--fw-font-weight-semibold);
+}
+
+/* ---- Fernwick blocks placed on a docs page ------------------------------- */
+
+/* Wrapper for components in MDX: <div className="sb-unstyled fw-docs-block">. */
+.fw-docs-block {
+  max-width: calc(var(--fw-size-modal-lg) + var(--fw-space-10));
+  margin: var(--fw-space-6) 0 var(--fw-space-8);
+}
+
+.fw-docs-block--wide {
+  max-width: none;
+}

@@ -7,12 +7,14 @@ import {
   flatWithEdits,
   formatLength,
   groupTokens,
+  guidelinesPullRequestSummary,
   locateTokenValues,
   parseDraft,
   parseLength,
   pruneEdits,
   ruleIdChanges,
   summarizeTokenChanges,
+  tokensPullRequestSummary,
   toColorInputValue,
   withAlphaOf,
 } from '../src/studio/model';
@@ -143,5 +145,31 @@ describe('stored drafts', () => {
     const draft = parseDraft(JSON.stringify({ version: 1, tokenEdits: { a: 'x', b: 3 }, guidelines: null }));
     expect(draft?.tokenEdits).toEqual({ a: 'x' });
     expect(draft?.guidelines).toBeNull();
+  });
+});
+
+describe('pull request descriptions', () => {
+  const change = { path: 'color.text.muted', from: '{color.palette.ink.500}', to: '{color.palette.ink.400}' };
+  const pair = { fg: 'color.text.muted', bg: 'color.surface.default' };
+
+  it('lists token changes, says contrast passes, and asks for the reason', () => {
+    const text = tokensPullRequestSummary([change], [{ pass: true, ratio: 5.2, required: 4.5, rule: 'A11Y-01', pair }]);
+    expect(text).toContain('`color.text.muted`: `{color.palette.ink.500}` → `{color.palette.ink.400}`');
+    expect(text).toContain('all 1 declared pairs pass');
+    expect(text).toContain('**Why:**');
+  });
+
+  it('names failing pairs and that CI will fail', () => {
+    const text = tokensPullRequestSummary([change], [{ pass: false, ratio: 3.39, required: 4.5, rule: 'A11Y-01', pair }]);
+    expect(text).toContain('1 of 1 declared pairs fail');
+    expect(text).toContain('3.39:1, needs 4.5:1 (A11Y-01)');
+    expect(text).toContain('CI will fail');
+  });
+
+  it('summarizes guideline edits and rule ID changes', () => {
+    const text = guidelinesPullRequestSummary({ added: 3, removed: 1 }, { added: ['BTN-04'], removed: ['CNT-02'] });
+    expect(text).toContain('3 lines added, 1 removed');
+    expect(text).toContain('New rules: BTN-04');
+    expect(text).toContain('Removed rules: CNT-02');
   });
 });

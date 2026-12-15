@@ -6,26 +6,38 @@ import { GovernanceFlow } from './GovernanceFlow';
 
 # Fernwick UI
 
-Fernwick UI is the design system for **Fernwick**, a made-up project-planning app used
-here as a portfolio example. It is built around one idea:
-
 > **One designer owns the standards. Code enforces them everywhere.**
 
-A single designer edits two files, `tokens/tokens.json` and `guidelines/GUIDELINES.md`.
-Everything else follows: the components, these docs, the automated checks on every pull
-request, and the AI reviewer's comments.
+**The problem:** one designer supporting many product teams can't review every screen, so
+products drift and accessibility slips. **The approach:** the designer owns two plain files,
+`tokens/tokens.json` and `guidelines/GUIDELINES.md`. Everything else follows from them: the
+components, these docs, deterministic checks that **block** clear violations on every pull
+request, and an AI reviewer that **advises** on judgment calls.
 
-<Alert tone="info" title="Fictional brand">
-  Fernwick, its teams and its projects are invented for this portfolio piece.
-</Alert>
+<div className="sb-unstyled fw-docs-block">
+  <Alert tone="info" title="Fictional brand">
+    Fernwick is a made-up project-planning app, invented for this portfolio piece by Makenna Avakian. Its teams and
+    projects are invented too.
+  </Alert>
+</div>
+
+## Start here: a five-minute tour
+
+1. **[Governance](?path=/docs/governance--docs)**: who owns what, and why code checks block while the AI only advises.
+2. **[Design Studio](?path=/story/design-studio--design-studio)**: the designer's editor. Select **Try breaking it: lighten muted text** and watch the contrast check flag it and lock the Propose button.
+3. **[A Do / Don't example](?path=/story/components-button--do-and-dont)**: every component shows its rules in practice, citing rule IDs like `BTN-01`.
+4. **[Guidelines](?path=/docs/guidelines--docs)**: the rules themselves, in plain language, rendered straight from the Markdown file design edits.
+
+Want the reasoning, trade-offs and how success would be measured? Read the
+[case study](https://github.com/makenna-avakian/design-system/blob/main/CASE_STUDY.md).
 
 ## What is in here
 
-- **Governance**: who owns what, and how a design decision reaches every product.
-- **Design Studio**: edit tokens and guidelines in the browser, with a live preview and contrast check, then propose the change on GitHub.
-- **Guidelines**: the design rules in plain language, each with an ID like `BTN-01`. Rendered straight from `guidelines/GUIDELINES.md`.
-- **Foundations / Tokens**: colors, type, spacing and the rest, generated from `tokens/tokens.json`.
-- **Components**: 11 accessible components. Each has a **Do / Don't** story that cites the guidelines.
+- **[Governance](?path=/docs/governance--docs)**: who owns what, and how a design decision reaches every product.
+- **[Design Studio](?path=/story/design-studio--design-studio)**: edit tokens and guidelines in the browser, with a live preview and contrast check, then propose the change on GitHub.
+- **[Guidelines](?path=/docs/guidelines--docs)**: the design rules in plain language, each with an ID like `BTN-01`. Rendered straight from `guidelines/GUIDELINES.md`.
+- **[Foundations / Tokens](?path=/docs/foundations-tokens--docs)**: colors, type, spacing and the rest, generated from `tokens/tokens.json`.
+- **Components** (sidebar): 11 accessible components. Each has a **Do / Don't** story that cites the guidelines.
 
 ## How a change flows
 

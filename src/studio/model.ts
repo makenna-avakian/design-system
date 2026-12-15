@@ -292,6 +292,59 @@ export function ruleIdChanges(beforeIds: string[], afterIds: string[]): { added:
 }
 
 // ---------------------------------------------------------------------------
+// Pull request descriptions
+// ---------------------------------------------------------------------------
+
+/** The parts of a contrast result the PR description needs (see scripts/lib/contrast-pairs.mjs). */
+export interface ContrastOutcome {
+  pass: boolean;
+  ratio: number | null;
+  required: number;
+  rule: string;
+  pair: { fg: string; bg: string };
+}
+
+const WHY_PROMPT = '**Why:** _Add the reason for this change, so reviewers know what problem it solves._';
+
+/** A starting point for the pull request description of a token change. */
+export function tokensPullRequestSummary(changes: TokenChange[], contrast: ContrastOutcome[]): string {
+  const failing = contrast.filter((r) => !r.pass);
+  const lines = [
+    'Proposed from the Design Studio.',
+    '',
+    '**Changes to `tokens/tokens.json`**',
+    ...changes.map((c) => `- \`${c.path}\`: \`${c.from}\` → \`${c.to}\``),
+    '',
+    failing.length === 0
+      ? `**Contrast:** all ${contrast.length} declared pairs pass in the Design Studio.`
+      : `**Contrast:** ${failing.length} of ${contrast.length} declared pairs fail. Proposed anyway to discuss; CI will fail until they pass.`,
+    ...failing.map(
+      (r) =>
+        `- \`${r.pair.fg}\` on \`${r.pair.bg}\`: ${r.ratio === null ? 'cannot compute' : `${r.ratio.toFixed(2)}:1`}, needs ${r.required}:1 (${r.rule})`,
+    ),
+    '',
+    WHY_PROMPT,
+  ];
+  return lines.join('\n');
+}
+
+/** A starting point for the pull request description of a guidelines change. */
+export function guidelinesPullRequestSummary(diff: LineDiff, ids: { added: string[]; removed: string[] }): string {
+  const lines = [
+    'Proposed from the Design Studio.',
+    '',
+    `**Changes to \`guidelines/GUIDELINES.md\`:** ${diff.added} line${diff.added === 1 ? '' : 's'} added, ${diff.removed} removed.`,
+    ...(ids.added.length ? [`- New rules: ${ids.added.join(', ')}`] : []),
+    ...(ids.removed.length
+      ? [`- Removed rules: ${ids.removed.join(', ')}. Code checks, stories or the AI prompt that cite them need updating.`]
+      : []),
+    '',
+    WHY_PROMPT,
+  ];
+  return lines.join('\n');
+}
+
+// ---------------------------------------------------------------------------
 // Drafts
 // ---------------------------------------------------------------------------
 

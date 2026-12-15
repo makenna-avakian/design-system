@@ -13,6 +13,15 @@ checks block clear violations, and an AI reviewer flags judgment calls as adviso
 The goal is to let a single designer support many product teams without becoming the
 bottleneck or watching the product drift.
 
+- **Core bet:** the designer owns *rules*, not *screens*. Rules with yes/no answers become
+  blocking checks; rules that need judgment get an AI second opinion that never blocks.
+- **Key trade-off:** even the designer's own changes go through a pull request and the same
+  checks. Slower than a save button, but one path for everyone.
+- **Status:** a working portfolio project, not measured with real users. Section 6 is how I'd
+  measure it; section 8 is what I'd do next.
+- **Try it in two minutes:** open the [Design Studio](https://makenna-avakian.github.io/design-system/?path=/story/design-studio--design-studio)
+  and select "Try breaking it: lighten muted text".
+
 ---
 
 ## 1. The problem
@@ -35,8 +44,6 @@ scope and complete work while design standards are still enforced.
 **Problem statement.** *How might one designer set and maintain design standards for many teams,
 so that most issues are caught automatically and early, and the designer's time goes to the
 decisions that actually need a designer?*
-
-
 
 ---
 
@@ -164,7 +171,8 @@ the AI reviewer's prompt.
   and Tokens.
 - **Design Studio** (in Storybook): edit tokens and guidelines in the browser, with a live
   component preview, live WCAG contrast results and rule-ID checks. Changes leave as a GitHub
-  pull request, never a direct commit.
+  pull request, never a direct commit, with a step-by-step handoff and a suggested PR
+  description.
 
 
 ---
@@ -183,6 +191,7 @@ here.** This is a portfolio project and has not been measured with real users.
 | Rules fit reality | Number of `design-rules-ignore` exceptions, by rule | `grep` in CI; rising counts mean a rule needs rethinking |
 | Accessibility holds | Contrast failures reaching `main` | Should be zero, enforced by CI |
 | Adoption | Share of UI built from system components vs. custom | Import analysis across product repos |
+| *Guardrail:* checks don't slow teams down | CI time added per PR; share of blocking failures engineers dispute | CI timings; exception comments and threads on failed checks |
 
 **Leading indicator I'd watch first:** AI finding acceptance rate. If engineers ignore most
 comments in the first few weeks, the prompt or the rules need work before anything else.
@@ -200,5 +209,28 @@ comments in the first few weeks, the prompt or the rules need work before anythi
   documented as heuristics; a later version could parse CSS and TSX properly.
 - **Ownership concentration.** If the one designer leaves, the rules remain readable by anyone,
   but someone needs to own them.
+- **Designers may not adopt a GitHub-based flow.** The Design Studio removes the code editor, but
+  the last step still happens on GitHub. Mitigation: a step-by-step handoff in the Studio and a
+  suggested PR description; the open question is whether that's enough, which only testing with
+  designers can answer.
+- **Generated files can lag.** A Studio PR changes only `tokens.json`. CI regenerates the token
+  files for each run, so checks see the real change, but the committed copies in `src/tokens/`
+  stay stale until someone runs `npm run tokens`. A bot commit, or not committing generated
+  files at all, would close this.
+- **PR diffs go to a third party.** The AI reviewer sends PR diffs to a third-party model API. In a
+  regulated product that needs security sign-off first, and diffs must never carry real data
+  (fixtures, logs). The reviewer is off until the API key is added, so it can be adopted later.
 
 ---
+
+## 8. What I'd do next
+
+1. **Test the riskiest assumption first:** that a designer will finish a change through GitHub.
+   Run the Design Studio's propose flow with a few designers and watch where they stall.
+2. **Pilot with one product team** before rolling out, and watch the AI finding acceptance rate
+   (section 6) for the first few weeks.
+3. **Close the generated-files gap** above, so `main` never holds stale token files.
+4. **Promote repeat AI findings** into deterministic checks or component constraints, as the
+   feedback loop in Decision 5 describes.
+5. **Replace regex checks with real CSS and TSX parsing** once the rules settle, to remove the
+   known blind spots.

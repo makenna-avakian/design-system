@@ -18,10 +18,13 @@ export interface LivePreviewProps {
 export function LivePreview({ variables }: LivePreviewProps) {
   const headingId = useId();
   return (
-    <section aria-labelledby={headingId} className="fw-studio__stack">
-      <h2 className="fw-studio__section-title" id={headingId}>
-        Live preview
-      </h2>
+    <section aria-labelledby={headingId} className="fw-studio__stack fw-studio__stack--tight">
+      <div className="fw-studio__section-head">
+        <h2 className="fw-studio__section-title" id={headingId}>
+          Live preview
+        </h2>
+        <span className="fw-studio__muted">Real components, your tokens</span>
+      </div>
       <div className="fw-studio__preview" style={variables as CSSProperties}>
         <div className="fw-studio__preview-row">
           <Button variant="primary">Create project</Button>
@@ -42,20 +45,14 @@ export function LivePreview({ variables }: LivePreviewProps) {
           defaultValue="Yesterday"
           error="Pick a due date after today."
         />
-        <Alert tone="info" title="New: project templates">
-          Start from a template to set up tasks and owners in one step.
-        </Alert>
         <Alert tone="success" title="Invite sent" />
-        <Alert tone="warning" title="3 tasks are overdue">
-          The launch date may slip.
-        </Alert>
         <Alert tone="danger" title="We could not save your changes">
           Check your connection, then select “Try again”.
         </Alert>
         <Card
+          compact
           eyebrow="Project"
           title="Spring launch"
-          description="Owned by the Atlas team · Due 14 April"
           actions={
             <>
               <Button variant="ghost">Share</Button>

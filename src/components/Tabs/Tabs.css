@@ -2,19 +2,25 @@
   font-family: var(--fw-font-family-sans);
 }
 
+/*
+ * No overflow scrolling here: tabs wrap on narrow screens instead. The divider is a
+ * background line, so the selected tab's underline sits on it without negative margins
+ * (which used to cause a stray scrollbar).
+ */
 .fw-tabs__list {
   display: flex;
-  gap: var(--fw-space-1);
-  overflow-x: auto;
-  border-bottom: var(--fw-border-width-thin) solid var(--fw-color-border-default);
+  flex-wrap: wrap;
+  gap: 0 var(--fw-space-1);
+  background-image: linear-gradient(to top, var(--fw-color-border-default) var(--fw-border-width-thin), transparent var(--fw-border-width-thin));
 }
 
 .fw-tabs__tab {
   display: inline-flex;
   align-items: center;
   gap: var(--fw-space-2);
+  box-sizing: border-box;
   min-height: var(--fw-size-touch-target);
-  margin-block-end: calc(-1 * var(--fw-border-width-thin));
+  margin: 0;
   padding-inline: var(--fw-space-4);
   border: 0;
   border-bottom: var(--fw-border-width-thick) solid transparent;
