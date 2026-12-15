@@ -1,0 +1,82 @@
+import { Meta } from '@storybook/blocks';
+import { Badge } from '../components/Badge/Badge';
+import { GovernanceFlow } from './GovernanceFlow';
+
+<Meta title="Governance" />
+
+# Governance
+
+**The problem:** one designer, many product teams. Reviews do not scale, screens drift,
+and every team re-invents the button.
+
+**The model:** the designer owns *the rules*, not every screen. The rules live in two
+files, and automation applies them everywhere.
+
+## Who owns what
+
+- **Design tokens** (color, type, spacing, motion): owned by **design**, in `tokens/tokens.json`
+- **Design guidelines** (rule IDs and wording): owned by **design**, in `guidelines/GUIDELINES.md`
+- **Components**: owned by **engineering**, with design review, in `src/components/`
+- **Deterministic checks**: owned by **engineering**, in `scripts/check-design-rules.mjs`
+- **AI review prompt**: owned by **design and engineering together**, in `scripts/review-prompt.md`
+
+`CODEOWNERS` requires design approval for the first two rows. Anyone can propose a
+change; design decides.
+
+## How a change flows
+
+<GovernanceFlow />
+
+## Three layers of enforcement
+
+### 1. Components make the right thing easy <Badge tone="success">Blocks</Badge>
+
+Rules that can be designed into an API are. `IconButton` will not compile without a
+`label` (BTN-03). `TextField` requires a visible `label` (FRM-01). `ConfirmDialog` puts
+focus on Cancel and can require typing a name (DST-01, DST-03).
+
+### 2. Code checks catch clear-cut rules <Badge tone="success">Blocks</Badge>
+
+`npm run check` runs on every pull request and fails the build on:
+
+- hardcoded colors instead of tokens (TOK-01)
+- spacing that is off the scale (TOK-02)
+- raw font sizes, shadows or durations (TOK-03, TOK-05, TOK-06)
+- components using the raw palette instead of semantic tokens (TOK-04)
+- images without alt text (A11Y-04)
+- **any declared text/background token pair below 4.5:1** (A11Y-01) or control/background below 3:1 (A11Y-02)
+
+Each message cites the rule ID. Exceptions are allowed, but they must be written down
+with a reason (GOV-01), so a deliberate exception is visible in code review.
+
+### 3. The AI reviewer flags judgment calls <Badge tone="info">Advice only</Badge>
+
+Some rules need judgment: *is this the only primary button on the screen? Does this
+error message say how to fix the problem?* On each pull request, an AI model reads the
+diff and the guidelines and leaves **one** comment listing possible issues, each citing
+a rule ID, file and line.
+
+It **never blocks a merge**. It is a second pair of eyes that points the human reviewer
+at the right lines. Findings that cite a rule ID that does not exist are dropped, so the
+AI cannot invent rules.
+
+## Why split it this way?
+
+**Code checks** are good at yes/no rules about values. They give the same answer every
+time, cost nothing to run, and can block a merge.
+
+**The AI reviewer** is good at wording, hierarchy and intent. It does not always give the
+same answer, each run has a small API cost, and so it never blocks a merge.
+
+If the AI keeps flagging the same thing, that is a signal: turn it into a code check
+or a component constraint, and move it up a layer.
+
+## Changing a rule: a worked example
+
+Say design decides muted text is too light, and changes `color.text.muted` in
+`tokens.json` to point at a lighter gray. The pull request:
+
+1. Regenerates `tokens.css`, so every hint, description and placeholder updates.
+2. Runs the contrast check, which recomputes every pair that uses `color.text.muted`.
+   If the new gray drops below 4.5:1 on any background, the check fails and names the pair.
+3. Needs only design's approval. No product team has to change a line of code.

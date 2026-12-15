@@ -1,0 +1,37 @@
+/* IconButton builds on .fw-button (see Button.css). */
+
+.fw-icon-button {
+  width: var(--fw-size-touch-target);
+  height: var(--fw-size-touch-target);
+  padding: 0;
+}
+
+.fw-icon-button .fw-button__icon {
+  font-size: var(--fw-size-icon-md);
+}
+
+/* Visible tooltip that repeats the accessible label (BTN-03). */
+.fw-icon-button[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  inset-block-start: calc(100% + var(--fw-space-1));
+  inset-inline-start: 50%;
+  z-index: var(--fw-z-index-dropdown);
+  padding-block: var(--fw-space-1);
+  padding-inline: var(--fw-space-2);
+  border-radius: var(--fw-radius-sm);
+  background: var(--fw-color-surface-inverse);
+  color: var(--fw-color-text-inverse);
+  font-size: var(--fw-font-size-sm);
+  font-weight: var(--fw-font-weight-medium);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(-50%);
+  transition: opacity var(--fw-motion-duration-fast) var(--fw-motion-easing-standard);
+}
+
+.fw-icon-button[data-tooltip]:hover::after,
+.fw-icon-button[data-tooltip]:focus-visible::after {
+  opacity: 1;
+}

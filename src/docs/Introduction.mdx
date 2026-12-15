@@ -1,0 +1,42 @@
+import { Meta } from '@storybook/blocks';
+import { Alert } from '../components/Alert/Alert';
+import { GovernanceFlow } from './GovernanceFlow';
+
+<Meta title="Introduction" />
+
+# Fernwick UI
+
+Fernwick UI is the design system for **Fernwick**, a made-up project-planning app used
+here as a portfolio example. It is built around one idea:
+
+> **One designer owns the standards. Code enforces them everywhere.**
+
+A single designer edits two files, `tokens/tokens.json` and `guidelines/GUIDELINES.md`.
+Everything else follows: the components, these docs, the automated checks on every pull
+request, and the AI reviewer's comments.
+
+<Alert tone="info" title="Fictional brand">
+  Fernwick, its teams and its projects are invented for this portfolio piece.
+</Alert>
+
+## What is in here
+
+- **Governance**: who owns what, and how a design decision reaches every product.
+- **Guidelines**: the design rules in plain language, each with an ID like `BTN-01`. Rendered straight from `guidelines/GUIDELINES.md`.
+- **Foundations / Tokens**: colors, type, spacing and the rest, generated from `tokens/tokens.json`.
+- **Components**: 11 accessible components. Each has a **Do / Don't** story that cites the guidelines.
+
+## How a change flows
+
+<GovernanceFlow />
+
+## Using it in a product
+
+1. Import `src/tokens/tokens.css` and `src/styles/base.css` once.
+2. Import components from `src/index.ts`.
+3. Run `npm run check` in CI. It fails on hardcoded colors, off-scale spacing and contrast problems, and tells you which guideline to read.
+
+## Accessibility
+
+Every component is keyboard-operable, has a visible focus ring and meets the 44 by 44 px
+touch target. Open the **Accessibility** panel on any story to run axe against it.

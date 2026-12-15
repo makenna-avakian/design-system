@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Tokens, design rules, tests, Storybook
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          # Once package-lock.json is committed you can add:  cache: npm
+
+      - name: Install dependencies
+        # `npm ci` needs a committed package-lock.json; fall back to `npm install` until there is one.
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
+
+      - name: Generated token files are up to date
+        run: npm run tokens:check
+
+      - name: Design rules and WCAG contrast (blocking)
+        run: node scripts/check-design-rules.mjs
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Build Storybook
+        run: npm run build-storybook -- --quiet

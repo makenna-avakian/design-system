@@ -1,0 +1,32 @@
+import { Meta } from '@storybook/blocks';
+import { PaletteSwatches, SemanticColorSwatches, SpacingScale, TypeScale } from './TokenDocs';
+
+<Meta title="Foundations/Tokens" />
+
+# Tokens
+
+Generated from `tokens/tokens.json`, which design owns. To change a value, edit that
+file and run `npm run tokens`. Everything on this page, and every component, updates.
+
+## Semantic colors
+
+These are the colors components use. Each is named for its job, not its hue (TOK-01, TOK-04).
+
+<SemanticColorSwatches />
+
+## Type scale
+
+<TypeScale />
+
+## Spacing scale
+
+Any px value in component code must be on this scale (TOK-02).
+
+<SpacingScale />
+
+## Palette
+
+The raw paint box design uses to build the semantic colors above. Components must not
+use these directly (TOK-04).
+
+<PaletteSwatches />

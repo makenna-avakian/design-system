@@ -1,0 +1,194 @@
+# Case study: Fernwick UI, design governance that scales past one designer
+
+**Role:** "Product lead and engineer (solo portfolio project)"
+**Links:** [Live Storybook](https://makenna-avakian.github.io/design-system/) · [Repository](https://github.com/makenna-avakian/design-system) · [Guidelines](./guidelines/GUIDELINES.md)
+
+---
+
+## TL;DR
+
+A design system where **one designer owns the standards in two plain files** (design tokens
+and written guidelines), and automation applies them across every team's code: deterministic
+checks block clear violations, and an AI reviewer flags judgment calls as advisory PR comments.
+The goal is to let a single designer support many product teams without becoming the
+bottleneck or watching the product drift.
+
+---
+
+## 1. The problem
+
+**Situation.** Picture a product org with one designer and several product teams shipping
+in parallel. The singular designer was responsible for ensuring compliant branding on new frontend components, create mockups, do visuial and UX reviews. A system like this allows developers to independantly
+scope and complete work while design standards are being enforced.
+
+**What goes wrong:**
+
+- **Drift.** Each team makes small, reasonable local decisions: a slightly different gray,
+  a 13 px gap, a second "primary" button. Over months the product stops feeling like one product.
+- **The designer becomes a queue.** Every screen needs a look. Reviews arrive late, after the
+  code is written, when changes are expensive and feel like nitpicks.
+- **Rules live in heads and slide decks.** Engineers want to do the right thing but can't find
+  the rule, or find three versions of it.
+- **Accessibility regresses quietly.** A color tweak drops text below WCAG contrast and nobody
+  notices until an audit.
+
+**Problem statement.** *How might one designer set and maintain design standards for many teams,
+so that most issues are caught automatically and early, and the designer's time goes to the
+decisions that actually need a designer?*
+
+
+
+---
+
+## 2. Users and their jobs
+
+| User | Job to be done | What they need from the system |
+| --- | --- | --- |
+| **Designer** (system owner) | "Set the standard once and trust that it holds." | Edit rules in plain language, see the effect everywhere, spend review time on hard problems. |
+| **Product engineer** | "Ship the feature without guessing what design wants." | Components that are hard to misuse, fast and specific feedback in the PR, a clear way to request an exception. |
+| **Product manager** | "Keep quality up without slowing the team down." | Confidence that accessibility and consistency are covered; visibility into where the system is being bent. |
+| **Engineering lead** | "Don't add flaky gates to CI." | Deterministic, fast checks that only fail for real problems; nothing non-deterministic blocking merges. |
+
+Design needs a non-techincal way of keeping track. Product management needs tickets to ship without having to wait for time from design. Engingeering needs resuable components that they only need to pass new props to. 
+
+---
+
+## 3. Approach
+
+### The core bet: the designer owns *rules*, not *screens*
+
+Instead of reviewing every screen, the designer owns two files:
+
+1. **`tokens/tokens.json`**: the named values (colors by job, type scale, spacing scale, motion)
+   and, importantly, the list of text/background pairs that must meet contrast.
+2. **`guidelines/GUIDELINES.md`**: plain-language rules with stable IDs (`BTN-01`, `DST-02`,
+   `FRM-02`...), each saying *what*, *why* and *how it's enforced*.
+
+Everything else derives from those files: generated CSS and TypeScript tokens, the components,
+the Storybook docs (the guidelines page renders the Markdown file directly), the CI checks and
+the AI reviewer's prompt.
+
+### Three layers of enforcement, matched to the kind of rule
+
+| Kind of rule | Example | Mechanism | Blocking? |
+| --- | --- | --- | --- |
+| Can be designed into an API | "Icon buttons need a label" | Required prop in the component | Yes (won't compile) |
+| Yes/no question about the code | "No hardcoded colors", "Text contrast ≥ 4.5:1" | `npm run check` in CI | Yes |
+| Needs judgment | "One primary button per view", "Errors say how to fix it" | AI reviewer comment | **No, advisory** |
+
+---
+
+## 4. Key decisions and trade-offs
+
+### Decision 1: Tokens + plain-language rules, not a design-tool plugin or a lint config
+
+- **Why:** the designer must be able to own and edit the source of truth without an engineer.
+  JSON with references (`{color.palette.fern.700}`) and a Markdown file are readable, diffable
+  and reviewable in a normal pull request.
+- **Trade-off:** no visual editor. A designer has to be comfortable opening a PR, or co-working with a dev. But we love our designers and don't mind a little co-work.
+- **Rule IDs** are the glue: the checks, the AI comments, the Do / Don't stories and human
+  reviewers all cite the same IDs, so every piece of feedback links back to the reason.
+
+### Decision 2: Semantic tokens over raw palette (TOK-04)
+
+- Components use `color.action.primary.bg`, never `fern.700`. That lets design change what
+  "primary" means in one place.
+- **Trade-off:** more tokens to name and maintain, and an extra rule to enforce.
+
+### Decision 3: Contrast is checked on *declared pairs*, not guessed from code
+
+- The designer lists which text colors sit on which backgrounds (`$contrastPairs`). CI computes
+  the WCAG 2.1 ratio for each pair and fails below 4.5:1 (3:1 for borders and focus rings).
+- A text token with no declared pair produces a warning, so new colors can't skip the check.
+- **Trade-off:** it only checks what's declared. It can't see a one-off combination in product
+  code; that's partly why hardcoded colors are banned (TOK-01).
+
+### Decision 4: Deterministic checks for clear rules; AI only for judgment calls
+
+- **Why:** CI gates must be predictable. A check that fails differently on the same code destroys
+  trust fast. Regex-level checks are dumb but consistent and explainable.
+- The AI is used where rules can't be reduced to a pattern: button hierarchy, label wording,
+  error message quality, tone.
+- The prompt explicitly tells the AI to **skip** what the deterministic checks already cover,
+  so the layers don't duplicate each other.
+
+### Decision 5: AI findings are advisory, never blocking
+
+- The AI workflow always exits successfully and posts **one** comment, updated on each push
+  instead of piling up.
+- Output is forced into a JSON schema (rule ID, file, line, severity, suggestion). Findings that
+  cite a non-existent rule or a file outside the diff are **discarded**, so the model can't invent
+  rules or wander.
+- **Trade-offs:** some real issues will be missed and some comments will be wrong. The comment
+  says so plainly and points to the rule, so the engineer can judge. There's also an API cost per
+  pull request, though it should be minimal. 
+- **The feedback loop:** if the AI keeps flagging the same thing, that's a signal to promote the
+  rule a layer: into a deterministic check or a component constraint.
+
+### Decision 6: Exceptions are allowed, but must be written down (GOV-01)
+
+- A `design-rules-ignore` comment needs a rule ID **and** a reason, or the check fails.
+- **Why:** a system with no escape hatch gets bypassed. A visible, explained exception is
+  better than a silent workaround, and it shows design where the rules don't fit reality.
+
+### What I chose not to build (yet)
+
+- Dark mode / multi-brand theming (the token structure supports it; out of scope).
+- Visual regression testing.
+- A dashboard of findings over time.
+
+---
+
+## 5. What shipped
+
+- **Design tokens** with references, generated to CSS custom properties and typed TypeScript.
+- **Plain-language guidelines**: 25 rules across tokens, accessibility, buttons, destructive
+  actions, forms, content and governance, each with an ID and enforcement method.
+- **11 accessible components** (Button, IconButton, TextField, Select, Checkbox, Card, Badge,
+  Alert, Modal, ConfirmDialog, Tabs): keyboard-operable, visible focus, 44 px touch targets,
+  each with a Do / Don't story citing the guidelines.
+- **Deterministic checks** (zero dependencies): hardcoded colors, off-scale spacing, raw type /
+  shadow / motion values, raw palette use, missing alt text, and WCAG contrast for every
+  declared token pair, with GitHub annotations and a job summary.
+- **AI design reviewer**: diff + guidelines → structured findings → one advisory PR comment.
+- **CI/CD**: checks, type check, tests and Storybook build on every PR; Storybook published to
+  GitHub Pages on every merge to `main`.
+- **Storybook docs**: Introduction, Governance, Guidelines (rendered from the Markdown source)
+  and Tokens.
+
+
+---
+
+## 6. How I'd measure success
+
+These are the metrics I'd track if this were rolled out to real teams. **No results are claimed
+here.** This is a portfolio project and has not been measured with real users.
+
+| Goal | Metric | How to measure |
+| --- | --- | --- |
+| Catch issues earlier | Guideline violations per merged PR (deterministic) | CI logs: errors per PR over time |
+| Reduce designer load | Time from PR opened to design sign-off | PR timestamps for PRs that request design review |
+| Focus designer time | Share of design-review comments that are judgment calls vs. mechanical | Tag or sample review comments |
+| AI is useful, not noise | AI finding acceptance rate (fixed or acknowledged ÷ total) | Reactions on the comment, or follow-up commits touching flagged lines |
+| Rules fit reality | Number of `design-rules-ignore` exceptions, by rule | `grep` in CI; rising counts mean a rule needs rethinking |
+| Accessibility holds | Contrast failures reaching `main` | Should be zero, enforced by CI |
+| Adoption | Share of UI built from system components vs. custom | Import analysis across product repos |
+
+**Leading indicator I'd watch first:** AI finding acceptance rate. If engineers ignore most
+comments in the first few weeks, the prompt or the rules need work before anything else.
+
+
+---
+
+## 7. Risks and open questions
+
+- **Over-automation feels like policing.** Mitigation: blocking only for clear, objective rules;
+  friendly messages that explain *why*; an exception path with no approval required.
+- **AI quality varies by model and prompt.** Mitigation: model is configurable; prompt lives in a
+  design-owned file; findings are validated against real rule IDs.
+- **Regex checks have blind spots** (e.g. a duration split across lines). Mitigation: they're
+  documented as heuristics; a later version could parse CSS and TSX properly.
+- **Ownership concentration.** If the one designer leaves, the rules remain readable by anyone,
+  but someone needs to own them.
+
+---

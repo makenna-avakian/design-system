@@ -1,0 +1,20 @@
+.fw-select {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.fw-select .fw-input {
+  appearance: none;
+  padding-inline-end: var(--fw-space-10);
+  cursor: pointer;
+}
+
+.fw-select__chevron {
+  position: absolute;
+  inset-inline-end: var(--fw-space-3);
+  display: inline-flex;
+  color: var(--fw-color-text-muted);
+  font-size: var(--fw-size-icon-md);
+  pointer-events: none;
+}

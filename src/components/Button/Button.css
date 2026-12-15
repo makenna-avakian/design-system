@@ -1,0 +1,108 @@
+/* Button. Every value is a token (TOK-01..06). */
+
+.fw-button {
+  --_bg: var(--fw-color-action-secondary-bg);
+  --_bg-hover: var(--fw-color-action-secondary-bg-hover);
+  --_fg: var(--fw-color-action-secondary-text);
+  --_border: var(--fw-color-action-secondary-border);
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--fw-space-2);
+  box-sizing: border-box;
+  min-width: var(--fw-size-touch-target);
+  min-height: var(--fw-size-control-md);
+  padding-block: 0;
+  padding-inline: var(--fw-space-4);
+  border: var(--fw-border-width-thin) solid var(--_border);
+  border-radius: var(--fw-radius-md);
+  background: var(--_bg);
+  color: var(--_fg);
+  font-family: var(--fw-font-family-sans);
+  font-size: var(--fw-font-size-md);
+  font-weight: var(--fw-font-weight-semibold);
+  line-height: var(--fw-font-line-height-tight);
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--fw-motion-duration-fast) var(--fw-motion-easing-standard),
+    border-color var(--fw-motion-duration-fast) var(--fw-motion-easing-standard);
+}
+
+.fw-button:hover:not(:disabled, [aria-disabled='true']) {
+  background: var(--_bg-hover);
+}
+
+.fw-button:focus-visible {
+  outline: var(--fw-focus-width) solid var(--fw-color-focus-ring);
+  outline-offset: var(--fw-focus-offset);
+}
+
+/* Variants */
+.fw-button--primary {
+  --_bg: var(--fw-color-action-primary-bg);
+  --_bg-hover: var(--fw-color-action-primary-bg-hover);
+  --_fg: var(--fw-color-action-primary-text);
+  --_border: transparent;
+}
+
+.fw-button--ghost {
+  --_bg: transparent;
+  --_bg-hover: var(--fw-color-action-ghost-bg-hover);
+  --_fg: var(--fw-color-action-ghost-text);
+  --_border: transparent;
+}
+
+.fw-button--destructive {
+  --_bg: var(--fw-color-action-destructive-bg);
+  --_bg-hover: var(--fw-color-action-destructive-bg-hover);
+  --_fg: var(--fw-color-action-destructive-text);
+  --_border: transparent;
+}
+
+/* Sizes */
+.fw-button--lg {
+  min-height: var(--fw-size-control-lg);
+  padding-inline: var(--fw-space-6);
+  font-size: var(--fw-font-size-lg);
+}
+
+.fw-button--full {
+  width: 100%;
+}
+
+/* States */
+.fw-button:disabled {
+  --_bg: var(--fw-color-surface-disabled);
+  --_fg: var(--fw-color-text-disabled);
+  --_border: transparent;
+  cursor: not-allowed;
+}
+
+.fw-button[aria-disabled='true'] {
+  cursor: progress;
+}
+
+.fw-button__icon {
+  display: inline-flex;
+  font-size: var(--fw-size-icon-md);
+}
+
+.fw-button__spinner {
+  box-sizing: border-box;
+  width: var(--fw-size-icon-sm);
+  height: var(--fw-size-icon-sm);
+  border: var(--fw-border-width-thick) solid currentColor;
+  border-right-color: transparent;
+  border-radius: var(--fw-radius-pill);
+  animation: fw-button-spin calc(var(--fw-motion-duration-slow) * 3) linear infinite;
+}
+
+@keyframes fw-button-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

@@ -1,0 +1,100 @@
+/* Built on the native <dialog> element: focus trapping, Escape and the top layer come for free. */
+
+.fw-modal {
+  box-sizing: border-box;
+  width: min(calc(100vw - var(--fw-space-8)), var(--fw-size-modal-md));
+  max-height: calc(100vh - var(--fw-space-16));
+  padding: 0;
+  border: 0;
+  border-radius: var(--fw-radius-lg);
+  background: var(--fw-color-surface-raised);
+  color: var(--fw-color-text-default);
+  font-family: var(--fw-font-family-sans);
+  box-shadow: var(--fw-shadow-lg);
+}
+
+.fw-modal--sm {
+  width: min(calc(100vw - var(--fw-space-8)), var(--fw-size-modal-sm));
+}
+
+.fw-modal--lg {
+  width: min(calc(100vw - var(--fw-space-8)), var(--fw-size-modal-lg));
+}
+
+.fw-modal[open] {
+  animation: fw-modal-in var(--fw-motion-duration-base) var(--fw-motion-easing-standard);
+}
+
+.fw-modal::backdrop {
+  background: var(--fw-color-surface-scrim);
+}
+
+/* Stop the page behind an open dialog from scrolling. */
+:root:has(.fw-modal[open]) {
+  overflow: hidden;
+}
+
+.fw-modal__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fw-space-4);
+  padding: var(--fw-space-6);
+}
+
+.fw-modal__header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--fw-space-4);
+}
+
+.fw-modal__heading {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--fw-space-2);
+  padding-block-start: var(--fw-space-2);
+}
+
+.fw-modal__title {
+  margin: 0;
+  font-size: var(--fw-font-size-xl);
+  font-weight: var(--fw-font-weight-semibold);
+  line-height: var(--fw-font-line-height-tight);
+}
+
+.fw-modal__description {
+  margin: 0;
+  color: var(--fw-color-text-muted);
+  font-size: var(--fw-font-size-md);
+  line-height: var(--fw-font-line-height-normal);
+}
+
+.fw-modal__close {
+  flex: none;
+  margin-block-start: calc(-1 * var(--fw-space-1));
+  margin-inline-end: calc(-1 * var(--fw-space-2));
+}
+
+.fw-modal__body {
+  font-size: var(--fw-font-size-md);
+  line-height: var(--fw-font-line-height-normal);
+}
+
+.fw-modal__footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--fw-space-3);
+  padding-block-start: var(--fw-space-2);
+}
+
+@keyframes fw-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--fw-space-2)) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

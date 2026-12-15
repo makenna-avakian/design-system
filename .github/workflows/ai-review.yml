@@ -1,0 +1,47 @@
+name: AI design review
+
+# Advisory review of each pull request against guidelines/GUIDELINES.md.
+# It comments on the PR and never fails the build.
+#
+# Setup: Settings -> Secrets and variables -> Actions
+#   - Secret   ANTHROPIC_API_KEY   (required; without it the job is skipped with a notice)
+#   - Variable AI_REVIEW_MODEL     (optional; defaults to claude-sonnet-5-5)
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: ai-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    name: Review against design guidelines
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Full history so we can diff against the base branch.
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      # The reviewer has no npm dependencies, so there is no install step.
+      - name: Run AI design review
+        run: node scripts/ai-design-review.mjs
+        continue-on-error: true
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          AI_REVIEW_MODEL: ${{ vars.AI_REVIEW_MODEL }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BASE_REF: ${{ github.base_ref }}

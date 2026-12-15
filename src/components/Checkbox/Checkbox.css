@@ -1,0 +1,112 @@
+.fw-checkbox {
+  font-family: var(--fw-font-family-sans);
+}
+
+/* The whole row is clickable and at least 44 px tall (A11Y-06). */
+.fw-checkbox__row {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--fw-space-2);
+  min-height: var(--fw-size-touch-target);
+  cursor: pointer;
+}
+
+.fw-checkbox__control {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--fw-size-touch-target);
+  height: var(--fw-size-touch-target);
+  margin-inline-start: calc(-1 * var(--fw-space-3));
+}
+
+/* The real input sits on top, invisible, so it keeps native behavior and a 44 px hit area. */
+.fw-checkbox__input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.fw-checkbox__box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--fw-size-checkbox);
+  height: var(--fw-size-checkbox);
+  border: var(--fw-border-width-thick) solid var(--fw-color-border-input);
+  border-radius: var(--fw-radius-sm);
+  background: var(--fw-color-surface-default);
+  color: var(--fw-color-text-inverse);
+  font-size: var(--fw-size-icon-sm);
+  transition:
+    background-color var(--fw-motion-duration-fast) var(--fw-motion-easing-standard),
+    border-color var(--fw-motion-duration-fast) var(--fw-motion-easing-standard);
+}
+
+.fw-checkbox__check,
+.fw-checkbox__dash {
+  display: none;
+}
+
+.fw-checkbox__input:checked + .fw-checkbox__box,
+.fw-checkbox__input:indeterminate + .fw-checkbox__box {
+  border-color: var(--fw-color-action-selected-indicator);
+  background: var(--fw-color-action-selected-indicator);
+}
+
+.fw-checkbox__input:checked:not(:indeterminate) + .fw-checkbox__box .fw-checkbox__check,
+.fw-checkbox__input:indeterminate + .fw-checkbox__box .fw-checkbox__dash {
+  display: block;
+}
+
+.fw-checkbox__input:focus-visible + .fw-checkbox__box {
+  outline: var(--fw-focus-width) solid var(--fw-color-focus-ring);
+  outline-offset: var(--fw-focus-offset);
+}
+
+.fw-checkbox__input[aria-invalid='true'] + .fw-checkbox__box {
+  border-color: var(--fw-color-border-danger);
+}
+
+.fw-checkbox__input:disabled + .fw-checkbox__box {
+  border-color: var(--fw-color-border-default);
+  background: var(--fw-color-surface-disabled);
+}
+
+.fw-checkbox__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fw-space-1);
+  padding-block: var(--fw-space-3);
+}
+
+.fw-checkbox__label {
+  color: var(--fw-color-text-default);
+  font-size: var(--fw-font-size-md);
+  line-height: var(--fw-font-line-height-tight);
+}
+
+.fw-checkbox__description {
+  color: var(--fw-color-text-muted);
+  font-size: var(--fw-font-size-sm);
+  line-height: var(--fw-font-line-height-normal);
+}
+
+.fw-checkbox--disabled .fw-checkbox__row {
+  cursor: not-allowed;
+}
+
+.fw-checkbox--disabled .fw-checkbox__label {
+  color: var(--fw-color-text-disabled);
+}
+
+.fw-checkbox .fw-field__error {
+  margin-inline-start: var(--fw-space-8);
+}

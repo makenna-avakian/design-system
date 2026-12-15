@@ -1,0 +1,8 @@
+# Design owns the standards. Changes to these files need design approval.
+# Replace the handle below with the designer's GitHub handle or a design team (e.g. @org/design).
+/tokens/                    @makenna-avakian
+/guidelines/                @makenna-avakian
+/scripts/review-prompt.md   @makenna-avakian
+
+# Everything else: default owners.
+*                           @makenna-avakian

@@ -1,0 +1,61 @@
+name: Deploy Storybook to GitHub Pages
+
+# Publishes to https://makenna-avakian.github.io/design-system/
+#
+# One-time setup: Settings -> Pages -> Build and deployment -> Source: "GitHub Actions".
+#
+# Base path: GitHub Pages serves this project site from /design-system/. Storybook's
+# static build uses relative asset URLs, so it works there as-is. If you ever need an
+# absolute base, set STORYBOOK_BASE_PATH: /design-system/ on the build step
+# (see .storybook/main.ts).
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Install dependencies
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
+
+      - name: Check design rules before publishing
+        run: npm run check
+
+      - name: Build Storybook
+        run: npm run build-storybook -- --quiet
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: storybook-static
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
