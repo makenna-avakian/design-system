@@ -1,6 +1,7 @@
 # Case study: Fernwick UI, design governance that scales past one designer
 
 **Role:** Product lead and engineer (solo portfolio project)
+**Timeline:** December 2026 · built with AI-assisted development
 **Links:** [Live Storybook](https://makenna-avakian.github.io/design-system/) · [Repository](https://github.com/makenna-avakian/design-system) · [Guidelines](./guidelines/GUIDELINES.md)
 
 ---
@@ -11,7 +12,8 @@ A design system where **one designer owns the standards in two plain files** (de
 and written guidelines), and automation applies them across every team's code: deterministic
 checks block clear violations, and an AI reviewer flags judgment calls as advisory PR comments.
 The goal is to let a single designer support many product teams without becoming the
-bottleneck or watching the product drift.
+bottleneck or watching the product drift. In regulated products like healthcare, that matters even more: an inconsistent or
+inaccessible screen is a compliance risk, not just a polish issue.
 
 - **Core bet:** the designer owns *rules*, not *screens*. Rules with yes/no answers become
   blocking checks; rules that need judgment get an AI second opinion that never blocks.
@@ -26,9 +28,11 @@ bottleneck or watching the product drift.
 
 ## 1. The problem
 
-**Situation.** Picture a product org with one designer and several product teams shipping
-in parallel. The sole designer was responsible for keeping new frontend components on-brand, creating mockups, and doing visual and UX reviews. A system like this lets developers independently
-scope and complete work while design standards are still enforced.
+**Situation.** This is based on my real work. At my company, I built a design system and
+frontend platform that let one designer support every product team shipping in parallel. The
+sole designer was responsible for keeping new frontend components on-brand, creating mockups, and doing visual and UX reviews. A system like this lets developers independently
+scope and complete work while design standards are still enforced. Fernwick rebuilds that idea from scratch, with an invented brand,
+and pushes it further with AI review and a visual editor.
 
 **What goes wrong:**
 
@@ -234,3 +238,16 @@ comments in the first few weeks, the prompt or the rules need work before anythi
    feedback loop in Decision 5 describes.
 5. **Replace regex checks with real CSS and TSX parsing** once the rules settle, to remove the
    known blind spots.
+
+---
+
+## 9. What I learned
+
+- **A weakness can become the feature.** My first version admitted a trade-off: no visual editor,
+  so designers had to open a pull request or pair with a developer. Building the Design Studio
+  turned that weakness into the best demo in the project.
+- **Own rules, not screens.** Reviewing every screen doesn't scale. Giving the designer ownership
+  of the rules, and letting automation apply them, is what lets one designer support many teams.
+- **Let AI advise, and let checks block.** Keeping AI out of anything that can block a merge is
+  what makes teams willing to listen to it. Predictable checks earn trust; advisory comments earn
+  attention.
