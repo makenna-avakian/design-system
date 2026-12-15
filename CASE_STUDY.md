@@ -1,6 +1,6 @@
 # Case study: Fernwick UI, design governance that scales past one designer
 
-**Role:** "Product lead and engineer (solo portfolio project)"
+**Role:** Product lead and engineer (solo portfolio project)
 **Links:** [Live Storybook](https://makenna-avakian.github.io/design-system/) · [Repository](https://github.com/makenna-avakian/design-system) · [Guidelines](./guidelines/GUIDELINES.md)
 
 ---
@@ -18,8 +18,8 @@ bottleneck or watching the product drift.
 ## 1. The problem
 
 **Situation.** Picture a product org with one designer and several product teams shipping
-in parallel. The singular designer was responsible for ensuring compliant branding on new frontend components, create mockups, do visuial and UX reviews. A system like this allows developers to independantly
-scope and complete work while design standards are being enforced.
+in parallel. The sole designer was responsible for keeping new frontend components on-brand, creating mockups, and doing visual and UX reviews. A system like this lets developers independently
+scope and complete work while design standards are still enforced.
 
 **What goes wrong:**
 
@@ -49,7 +49,7 @@ decisions that actually need a designer?*
 | **Product manager** | "Keep quality up without slowing the team down." | Confidence that accessibility and consistency are covered; visibility into where the system is being bent. |
 | **Engineering lead** | "Don't add flaky gates to CI." | Deterministic, fast checks that only fail for real problems; nothing non-deterministic blocking merges. |
 
-Design needs a non-techincal way of keeping track. Product management needs tickets to ship without having to wait for time from design. Engingeering needs resuable components that they only need to pass new props to. 
+Design needs a non-technical way to keep track of standards. Product management needs tickets to ship without waiting on design time. Engineering needs reusable components that only need new props passed in.
 
 ---
 
@@ -121,7 +121,7 @@ the AI reviewer's prompt.
   rules or wander.
 - **Trade-offs:** some real issues will be missed and some comments will be wrong. The comment
   says so plainly and points to the rule, so the engineer can judge. There's also an API cost per
-  pull request, though it should be minimal. 
+  pull request, though it should be minimal.
 - **The feedback loop:** if the AI keeps flagging the same thing, that's a signal to promote the
   rule a layer: into a deterministic check or a component constraint.
 
